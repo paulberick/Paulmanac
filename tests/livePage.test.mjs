@@ -181,8 +181,8 @@ function check(d, label) {
     eq(`740 days scanned (${n}) with no bad output`, bad, 0);
 }
 
-{   // Out of the tables entirely: still a graceful page
-    const f = buildLiveFacts(new Date(2060, 5, 1, 12, 0), COLUMBUS);
+{   // Beyond the supported years (1800-2200): still a graceful page
+    const f = buildLiveFacts(new Date(2300, 5, 1, 12, 0), COLUMBUS);
     eq("beyond tables: year null", f.year, null);
     const ps = buildLiveParagraphs(f).map(text);
     eq("beyond tables: just the sky sentence", ps.length, 1);
