@@ -18,6 +18,8 @@ import {
     placeNote
 } from "../engine/livePage.js";
 
+import { sheetOpened, sheetClosed } from "./sheetHistory.js";
+
 const TICK_MS = 15000;
 
 function dayKey(d) {
@@ -166,6 +168,7 @@ export function openLivePageModal(getPlace, openerEl = document.activeElement) {
     controller = renderLivePage(body, () => getPlaceRef());
 
     modal.hidden = false;
+    sheetOpened("story", closeLivePageModal);
     modal.querySelector(".liveModalPanel").scrollTop = 0;
     document.documentElement.classList.add("liveOpen");
     const app = document.getElementById("app");
@@ -177,6 +180,7 @@ export function openLivePageModal(getPlace, openerEl = document.activeElement) {
 export function closeLivePageModal() {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
+    sheetClosed("story");
     controller?.destroy();
     controller = null;
     document.documentElement.classList.remove("liveOpen");

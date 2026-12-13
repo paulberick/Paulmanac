@@ -3818,3 +3818,74 @@ other control borrows its cover, border and lettering.)
     }
 
 }
+
+
+/*==================================================
+HELIX READOUT: compact date + Paulmanac date, day, moon
+Every row is exactly one line tall (fixed height, nowrap), so scrubbing
+through 1-, 2- and 3-digit days, long weekday/moon names and Festdays can
+never change the readout's height.
+==================================================*/
+
+.helixDateRow{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    min-width:0;
+}
+
+.helixDateRow .helixDate{
+    flex:1 1 auto;
+    min-width:0;
+    font-size:1.15rem;
+}
+
+.helixDateRow .helixWhen{
+    flex:none;
+    margin-top:0;
+    font-size:.9rem;
+}
+
+.helixPal,
+.helixDayMoon{
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-size:.92rem;
+    line-height:1.35;
+    height:1.35em;
+    font-variant-numeric:tabular-nums;
+}
+
+.helixPal{
+    margin-top:2px;
+    font-weight:700;
+    color:#ffe9a3;
+}
+
+.helixDayMoon{
+    color:#e8edf7;
+}
+
+.helixDate,
+.helixWhen{
+    height:1.35em;
+}
+
+.helixReadoutMain{
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+}
+
+/* very narrow phones (360px): keep the "Next:" line whole instead of clipping its date */
+@media (max-width:380px){
+    .helixNext{
+        font-size:.84rem;
+        letter-spacing:-.01em;
+    }
+    .helixNext .helixMuted{
+        font-size:.76rem;
+    }
+}

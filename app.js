@@ -1,3 +1,14 @@
+// Boot flag for the self-heal guard in index.html (set once the module graph loaded).
+window.__paulmanacBooted = true;
+try {
+    sessionStorage.removeItem("paulmanac.heal");
+    if (new URLSearchParams(location.search).has("_r")) {
+        const u = new URL(location.href);
+        u.searchParams.delete("_r");
+        history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    }
+} catch { /* ignore */ }
+
 import { getPaulDate } 
 from "./engine/calendarEngine.js";
 
@@ -26,6 +37,9 @@ from "./ui/jumpToDate.js";
 
 import { wireShareButton }
 from "./ui/share.js";
+
+import { sheetOpened, sheetClosed }
+from "./ui/sheetHistory.js";
 
 /*==================================================
 CURRENT DATE
@@ -1100,6 +1114,8 @@ document.getElementById("aboutButton").onclick = () => {
 
     aboutModal.classList.remove("hidden");
 
+    sheetOpened("book", closeBook);
+
 };
 
 function closeBook(){
@@ -1108,9 +1124,15 @@ function closeBook(){
 
     aboutModal.classList.add("hidden");
 
+    sheetClosed("book");
+
 }
 
 document.getElementById("closeAbout").onclick = closeBook;
+
+document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && !aboutModal.classList.contains("hidden")) closeBook();
+});
 
 document.getElementById("nextPage").onclick = () => {
 

@@ -10,6 +10,38 @@
 
 <title>Paulmanac</title>
 
+<!-- Self-heal: if the page was handed an index.html whose CSS/JS no longer
+     exist (a deploy swapped the hashed files under a cached copy), reload
+     once or twice with a cache-busting query instead of staying unstyled. -->
+<script>
+(function () {
+  var KEY = "paulmanac.heal";
+  var DELAYS = [0, 2500, 6000];
+  function heal() {
+    var n = 0;
+    try { n = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
+    if (n >= DELAYS.length) return;
+    try { sessionStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+    setTimeout(function () {
+      var u = new URL(location.href);
+      u.searchParams.set("_r", String(Date.now()));
+      location.replace(u.toString());
+    }, DELAYS[n]);
+  }
+  var healing = false;
+  function once() { if (!healing) { healing = true; heal(); } }
+  addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "LINK" || t.tagName === "SCRIPT") &&
+        /\/assets\//.test(t.href || t.src || "")) once();
+  }, true);
+  addEventListener("load", function () {
+    if (!window.__paulmanacBooted) once();
+  });
+})();
+</script>
+
+
 <link rel="manifest"
       href="/Paulmanac/manifest.json">
 
@@ -52,8 +84,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet">
 
-  <script type="module" crossorigin src="/Paulmanac/assets/index-797aJICU.js"></script>
-  <link rel="stylesheet" crossorigin href="/Paulmanac/assets/index-C0lxUO6-.css">
+  <script type="module" crossorigin src="/Paulmanac/assets/index-BfyhbykM.js"></script>
+  <link rel="stylesheet" crossorigin href="/Paulmanac/assets/index-q_lGU0IE.css">
 </head>
 
 <body>

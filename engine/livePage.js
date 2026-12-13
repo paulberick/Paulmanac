@@ -359,6 +359,45 @@ export function refreshSky(facts, now) {
     };
 }
 
+//==========================================================
+// COMPACT READOUT (Solar Year Helix)
+//==========================================================
+
+/** "Sun, Dec 13, 2026" -- the short Gregorian date. */
+export function compactDate(date, locale) {
+    return date.toLocaleDateString(locale, {
+        weekday: "short", month: "short", day: "numeric", year: "numeric"
+    });
+}
+
+/**
+ * The Paulmanac half of the helix readout, as two single-line strings:
+ *   pal:     "Terraday \u00B7 Quatrain 10, Day 17"   or  "Festday 1 of 2"
+ *   dayMoon: "Year Day 269 \u00B7 Moon 9 \u00B7 Ice Moon"
+ * Both are "" when the date is outside the almanac, never NaN.
+ */
+export function helixReadoutLines(facts) {
+
+    if (!facts || facts.year == null || facts.dayOfYear == null) {
+        return { pal: "", dayMoon: "" };
+    }
+
+    const pal = facts.festDay
+        ? (facts.festDays > 1
+            ? `Festday ${facts.festNumber} of ${facts.festDays}`
+            : "Festday")
+        : `${facts.weekday} \u00B7 Quatrain ${facts.quatrain}, Day ${facts.dayOfQuatrain}`;
+
+    const parts = [`Year Day ${facts.dayOfYear}`];
+
+    if (facts.engineMoon) {
+        parts.push(`Moon ${facts.engineMoon.number}`);
+        parts.push(moonDisplayName(facts.engineMoon.name));
+    }
+
+    return { pal, dayMoon: parts.join(" \u00B7 ") };
+}
+
 /** "present" for today, otherwise "past" or "future". */
 export function tenseFor(date, now = new Date()) {
     const c = compareDates(date, now);
