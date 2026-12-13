@@ -16,6 +16,7 @@ import {
 } from "./dateUtils.js";
 import { FULL_MOONS } from "./fullMoons.js";
 import { SOLAR_EVENTS } from "./solarEvents.js";
+import { computeYearRow, MIN_YEAR, MAX_YEAR } from "./ephemeris.js";
 
 const PAUL_MOON_NAMES = [
     "Renewal",
@@ -155,3 +156,38 @@ for (const yearKey of Object.keys(SOLAR_EVENTS)) {
 }
 
 export { DATABASE };
+
+//==========================================================
+// ANY YEAR
+//
+// DATABASE holds the tabulated years (2026-2050, USNO data).
+// getYearData() answers for ANY year from MIN_YEAR to MAX_YEAR:
+// the table where it is complete, otherwise the same row computed
+// on the fly with astronomy-engine (engine/ephemeris.js), using the
+// identical Eastern-date rule. The two agree on every tabulated
+// date (see tests/ephemeris.test.mjs).
+//
+// The last tabulated year (2050) has no moons in the table because
+// its Paulmanac year runs into 2051, so it is computed too.
+//==========================================================
+
+const COMPUTED = new Map();
+
+export function getYearData(year) {
+
+    const tabulated = DATABASE[year];
+
+    if (tabulated && tabulated.fullMoons.length > 0) return tabulated;
+
+    // one year of margin each side, so every date from Jan 1 of MIN_YEAR to
+    // Dec 31 of MAX_YEAR has both its own year's equinox and the next
+    if (!Number.isInteger(year) || year < MIN_YEAR - 1 || year > MAX_YEAR + 1) {
+        return tabulated ?? null;
+    }
+
+    if (!COMPUTED.has(year)) COMPUTED.set(year, computeYearRow(year));
+
+    return COMPUTED.get(year);
+}
+
+export { MIN_YEAR, MAX_YEAR };

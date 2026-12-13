@@ -52,8 +52,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet">
 
-  <script type="module" crossorigin src="/Paulmanac/assets/index-CsYYMGTr.js"></script>
-  <link rel="stylesheet" crossorigin href="/Paulmanac/assets/index-B4S5RFNp.css">
+  <script type="module" crossorigin src="/Paulmanac/assets/index-797aJICU.js"></script>
+  <link rel="stylesheet" crossorigin href="/Paulmanac/assets/index-C0lxUO6-.css">
 </head>
 
 <body>
@@ -415,6 +415,66 @@ Persephone <i>&bull;</i> Astronomy <i>&bull;</i> Philosophy
 
 </button>
 
+<div class="utilityRow">
+
+<button id="jumpButton"
+        class="utilityButton"
+        type="button"
+        aria-haspopup="dialog">
+
+<svg class="utilityIcon"
+     viewBox="0 0 24 24"
+     width="22"
+     height="22"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="1.6"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+
+<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+<path d="M3.5 10h17M8 3v4M16 3v4"/>
+<circle cx="12" cy="15" r="2.3"/>
+<path d="M12 11.7v.8M12 17.5v.8M8.7 15h.8M14.5 15h.8" stroke-width="1.2"/>
+
+</svg>
+
+<span>Jump to Date</span>
+
+</button>
+
+<button id="shareButton"
+        class="utilityButton"
+        type="button">
+
+<svg class="utilityIcon"
+     viewBox="0 0 24 24"
+     width="22"
+     height="22"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="1.6"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+
+<path d="M12 15V3.5M7.8 7.6 12 3.5l4.2 4.1"/>
+<path d="M6.5 11H5.8A1.8 1.8 0 0 0 4 12.8v6.4A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8h-.7"/>
+
+</svg>
+
+<span id="shareLabel">Share</span>
+
+</button>
+
+</div>
+
+<p id="shareStatus"
+   class="shareStatus"
+   role="status"
+   aria-live="polite"></p>
+
 </section>
 
 </main>
@@ -435,9 +495,24 @@ Persephone <i>&bull;</i> Astronomy <i>&bull;</i> Philosophy
 <div class="aboutContent">
 
 <button id="closeAbout"
-        class="closeBook">
+        class="closeBook"
+        type="button">
 
-← Return to Calendar
+<svg viewBox="0 0 24 24"
+     width="18"
+     height="18"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="2"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+
+<path d="M15 5l-7 7 7 7"/>
+
+</svg>
+
+<span>Return to Calendar</span>
 
 </button>
 
@@ -449,22 +524,51 @@ Persephone <i>&bull;</i> Astronomy <i>&bull;</i> Philosophy
 <div class="aboutNavigation">
 
 <button id="previousPage"
-        class="pageArrow">
+        class="pageArrow"
+        type="button"
+        aria-label="Previous page">
 
-◀
+<svg viewBox="0 0 24 24"
+     width="26"
+     height="26"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="2.2"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+
+<path d="M14.5 5.5 8 12l6.5 6.5"/>
+
+</svg>
 
 </button>
 
-<div id="pageIndicator">
+<div id="pageIndicator"
+     aria-live="polite">
 
 Page 1 of 8
 
 </div>
 
 <button id="nextPage"
-        class="pageArrow">
+        class="pageArrow"
+        type="button"
+        aria-label="Next page">
 
-▶
+<svg viewBox="0 0 24 24"
+     width="26"
+     height="26"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="2.2"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+
+<path d="M9.5 5.5 16 12l-6.5 6.5"/>
+
+</svg>
 
 </button>
 

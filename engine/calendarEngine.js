@@ -26,7 +26,7 @@ from "./skyEvents.js";
 import { SOLAR_EVENTS }
 from "./solarEvents.js";
 
-import { DATABASE } from "./calendarDatabase.js";
+import { getYearData } from "./calendarDatabase.js";
 
 import { consolidateConjunctions }
 from "./conjunctionGroups.js";
@@ -50,20 +50,9 @@ import {
 // INTERNAL HELPERS
 //==========================================================
 
-function databaseYears(){
-
-    return Object.keys(DATABASE)
-        .map(Number)
-        .sort((a,b)=>a-b);
-
-}
-
-
-//----------------------------------------------------------
-
 function yearData(year){
 
-    return DATABASE[year];
+    return getYearData(year);
 
 }
 
@@ -72,46 +61,39 @@ function yearData(year){
 
 function nextYearData(year){
 
-    return DATABASE[year+1];
-
-}
-
-function allFullMoons() {
-
-    return databaseYears()
-        .flatMap(year => yearData(year).fullMoons ?? []);
+    return getYearData(year+1);
 
 }
 
 //==========================================================
 // SOLAR YEAR
+//
+// The Paulmanac year begins on the Eastern date of the spring
+// equinox. Works for any year in the supported range (tabulated
+// years come from the USNO tables, the rest from astronomy-engine).
 //==========================================================
 
 function findSolarYear(calendarDate){
 
-    const years = databaseYears();
+    const year = calendarDate.getFullYear();
 
-    let current = years[0];
+    const row = yearData(year);
 
-    for(const year of years){
+    if(!row){
 
-        const equinox =
-            yearData(year).springEquinox;
-
-        if(compareDates(
-
-            calendarDate,
-            equinox
-
-        ) >= 0){
-
-            current = year;
-
-        }
+        throw new RangeError(
+            `No astronomical data for ${year}.`
+        );
 
     }
 
-    return current;
+    return compareDates(
+
+        calendarDate,
+
+        row.springEquinox
+
+    ) >= 0 ? year : year - 1;
 
 }
 
@@ -233,11 +215,22 @@ function firstRenewalMoon(year){
 
 //----------------------------------------------------------
 
-function findCurrentMoon(calendarDate) {
+function findCurrentMoon(calendarDate, solarYear) {
+
+    // The latest full moon on or before the date. It belongs to this
+    // Paulmanac year, or (between the equinox and the year's first full
+    // moon) to the last moon of the previous one.
+    const moons = [
+
+        ...(yearData(solarYear - 1)?.fullMoons ?? []),
+
+        ...(yearData(solarYear)?.fullMoons ?? [])
+
+    ];
 
     let current = null;
 
-    for (const moon of allFullMoons()) {
+    for (const moon of moons) {
 
         if (compareDates(calendarDate, moon.date) >= 0) {
             current = moon;
@@ -255,7 +248,7 @@ function findCurrentMoon(calendarDate) {
 
 function getMoon(calendarDate, solarYear){
 
-    const moons = yearData(solarYear).fullMoons;
+    const moons = yearData(solarYear)?.fullMoons;
 
     // No moon data yet?
  if (!moons || moons.length === 0) {
@@ -272,7 +265,7 @@ function getMoon(calendarDate, solarYear){
 }   
 
 
-const moon = findCurrentMoon(calendarDate);
+const moon = findCurrentMoon(calendarDate, solarYear);
 
 if (!moon) {
 
@@ -647,41 +640,65 @@ function getPaulmanac(currentDate, solarYear){
 // PAUL DATE
 //==========================================================
 
+/**
+ * The Paulmanac coordinates for any date: solar year / day /
+ * weekday / festday, and the current full moon. Works for the whole
+ * supported range (see MIN_YEAR / MAX_YEAR), tabulated or not.
+ */
+export function getPaulCoordinates(calendarDate){
+
+    const solar = getSolar(calendarDate);
+
+    return {
+
+        solar,
+
+        moon: getMoon(calendarDate, solar.solarYear)
+
+    };
+
+}
+
+/**
+ * The full reading used by the dashboard: coordinates plus the
+ * upcoming-events lists. Those lists come from the curated
+ * 2026-2050 tables, so outside them they are simply empty (the
+ * Jump to Date sheet uses getPaulCoordinates and never shows them).
+ */
 export function getPaulDate(calendarDate){
 
-    const solar =
+    const { solar, moon } = getPaulCoordinates(calendarDate);
 
-        getSolar(calendarDate);
+    const tabulated =
+        Boolean(SOLAR_EVENTS[solar.solarYear]);
 
-const moon = getMoon(
-    calendarDate,
-    solar.solarYear
-);
+    return{
 
-return{
+        solar,
 
-    solar,
+        moon,
 
-    moon,
+        nextEvent: tabulated
+            ? getNextAstronomyEvent(
 
-    nextEvent:getNextAstronomyEvent(
+                calendarDate,
 
-        calendarDate,
+                solar.solarYear
 
-        solar.solarYear
+            )
+            : { solar:null, lunar:null, paulmanac:null },
 
-    ),
+        paulmanac: tabulated
+            ? getPaulmanac(
 
-    paulmanac:
-    getPaulmanac(
+                calendarDate,
 
-        calendarDate,
+                solar.solarYear
 
-        solar.solarYear
+            )
+            : []
 
-    )
-
-};
+    };
 
 }
 

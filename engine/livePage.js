@@ -25,8 +25,10 @@ import {
     SearchAltitude
 } from "astronomy-engine";
 
-import { getPaulDate } from "./calendarEngine.js";
-import { DATABASE } from "./calendarDatabase.js";
+import { getPaulCoordinates } from "./calendarEngine.js";
+import { getYearData } from "./calendarDatabase.js";
+import { moonOnDate } from "./ephemeris.js";
+import { moonPhaseName } from "./skyGeometry.js";
 import { DAYS_IN_YEAR } from "./constants.js";
 import { compareDates, daysBetween } from "./dateUtils.js";
 
@@ -51,6 +53,31 @@ const SMALL_NUMBERS = [
     "", "one", "two", "three", "four", "five", "six", "seven",
     "eight", "nine", "ten", "eleven", "twelve", "thirteen"
 ];
+
+const CARDINAL_WORDS = [
+    "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight",
+    "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen",
+    "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-One",
+    "Twenty-Two", "Twenty-Three", "Twenty-Four", "Twenty-Five",
+    "Twenty-Six", "Twenty-Seven", "Twenty-Eight", "Twenty-Nine",
+    "Thirty", "Thirty-One"
+];
+
+const ORDINAL_TITLES = [
+    "", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh",
+    "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth", "Thirteenth",
+    "Fourteenth", "Fifteenth", "Sixteenth", "Seventeenth", "Eighteenth",
+    "Nineteenth", "Twentieth", "Twenty-First", "Twenty-Second",
+    "Twenty-Third", "Twenty-Fourth", "Twenty-Fifth", "Twenty-Sixth",
+    "Twenty-Seventh", "Twenty-Eighth", "Twenty-Ninth", "Thirtieth",
+    "Thirty-First"
+];
+
+/** "Nine", "Twenty-One" (1..31), numerals beyond. For the tile-style labels. */
+export function cardinalTitle(n) { return CARDINAL_WORDS[n] || String(n); }
+
+/** "Seventeenth", "Twenty-Eighth" (1..31), numeric ordinal beyond. */
+export function ordinalTitle(n) { return ORDINAL_TITLES[n] || ordinal(n); }
 
 /** 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st, 112th, 2026th ... */
 export function ordinal(n) {
@@ -161,15 +188,15 @@ export function findNextSkyEvent(now, latitude, longitude) {
 //==========================================================
 
 /**
- * Everything the page says, as plain data.
- *
- * `place` = { latitude, longitude, label, isDefault } (all optional).
- * Anything that cannot be worked out is simply left out, so a
- * missing table or location never produces NaN or a blank.
+ * The calendar half of the page for ANY date: year, day, weekday,
+ * quatrain (or Festday) and the moon. Anything that cannot be worked
+ * out (a date outside the supported range) is left null, so a page is
+ * never NaN or blank.
  */
-export function buildLiveFacts(now = new Date(), place = null) {
+export function buildDateFacts(date) {
 
     const facts = {
+        date: new Date(date),
         year: null,
         dayOfYear: null,
         weekday: null,
@@ -179,16 +206,16 @@ export function buildLiveFacts(now = new Date(), place = null) {
         festNumber: 0,
         festDays: 0,
         moon: null,
-        sky: null,
-        place: null
+        moonNight: null,
+        moonPhase: null
     };
 
     let paul = null;
 
     try {
-        paul = getPaulDate(now);
+        paul = getPaulCoordinates(date);
     } catch {
-        paul = null;     // outside the almanac's tables
+        paul = null;     // outside the supported years
     }
 
     const solar = paul?.solar;
@@ -210,7 +237,7 @@ export function buildLiveFacts(now = new Date(), place = null) {
             facts.dayOfQuatrain = ((solar.solarDay - 1) % 28) + 1;
         }
         else {
-            facts.year = null;   // before the first tabulated equinox
+            facts.year = null;
         }
     }
 
@@ -220,7 +247,7 @@ export function buildLiveFacts(now = new Date(), place = null) {
 
     if (facts.year != null) {
 
-        const yearRow = DATABASE[facts.year];
+        const yearRow = getYearData(facts.year);
         const equinox = yearRow?.springEquinox;
         const moon = paul?.moon;
 
@@ -233,33 +260,72 @@ export function buildLiveFacts(now = new Date(), place = null) {
                 kind: "past",
                 number: moon.number,
                 name: moon.name,
-                daysAgo: Math.max(0, daysBetween(now, moon.startDate))
+                daysAgo: Math.max(0, daysBetween(date, moon.startDate))
             };
         }
         else {
             // Between the equinox and the year's first full moon
             // ("Renewal"): the previous year's last moon is not this year's.
             const upcoming = (yearRow?.fullMoons ?? [])
-                .find(m => compareDates(m.date, now) >= 0);
+                .find(m => compareDates(m.date, date) >= 0);
 
             if (upcoming) {
                 facts.moon = {
                     kind: "upcoming",
                     number: upcoming.number,
                     name: upcoming.name,
-                    daysUntil: Math.max(0, daysBetween(upcoming.date, now))
+                    daysUntil: Math.max(0, daysBetween(upcoming.date, date))
                 };
             }
+        }
+
+        // The tile's own "Night N" (counted from the most recent full moon)
+        if (Number.isFinite(paul?.moon?.night)) facts.moonNight = paul.moon.night;
+        // For the "Moon" coordinate: the engine's current moon, as the tile shows it
+        if (paul?.moon?.number > 0) {
+            facts.engineMoon = { number: paul.moon.number, name: paul.moon.name };
         }
     }
 
     //------------------------------------------------------
-    // Sky: next rise / set at the observer's coordinates
+    // The Moon's actual face that day
     //------------------------------------------------------
 
-    const p = place && Number.isFinite(place.latitude) && Number.isFinite(place.longitude)
+    try {
+        const m = moonOnDate(date);
+        if (Number.isFinite(m.elongation) && Number.isFinite(m.illumination)) {
+            facts.moonPhase = {
+                elongation: m.elongation,
+                illumination: m.illumination,
+                percent: Math.round(m.illumination * 100),
+                waxing: m.waxing,
+                name: moonPhaseName(m.elongation)
+            };
+        }
+    } catch {
+        facts.moonPhase = null;
+    }
+
+    return facts;
+}
+
+function resolvePlace(place) {
+    return place && Number.isFinite(place.latitude) && Number.isFinite(place.longitude)
         ? place
         : DEFAULT_PLACE;
+}
+
+/**
+ * Everything the LIVE page says: the calendar half for `now`, plus the
+ * countdown to the next rise / set at the observer's coordinates.
+ *
+ * `place` = { latitude, longitude, label, isDefault } (all optional).
+ */
+export function buildLiveFacts(now = new Date(), place = null) {
+
+    const facts = buildDateFacts(now);
+
+    const p = resolvePlace(place);
 
     facts.place = {
         latitude: p.latitude,
@@ -293,6 +359,12 @@ export function refreshSky(facts, now) {
     };
 }
 
+/** "present" for today, otherwise "past" or "future". */
+export function tenseFor(date, now = new Date()) {
+    const c = compareDates(date, now);
+    return c === 0 ? "present" : c < 0 ? "past" : "future";
+}
+
 //==========================================================
 // PROSE
 //==========================================================
@@ -305,10 +377,18 @@ function moonDisplayName(name) {
 /**
  * The page's paragraphs, as HTML strings. Live values are wrapped
  * in <em class="lv"> so the page can set them in italic gold.
+ *
+ * `tense` is "present" (today: Paul's own voice, with the live sky
+ * countdown), or "past" / "future" for a date picked in the Jump to
+ * Date sheet: the same story told of that day, without any countdown.
  */
-export function buildLiveParagraphs(facts) {
+export function buildParagraphs(facts, tense = "present") {
 
     const out = [];
+    const present = tense === "present";
+    const that = present ? "this" : "that";
+    const was = present ? "is" : tense === "past" ? "was" : "will be";
+    const THAT_DAY = present ? "today" : "that day";
 
     //------------------------------------------------------
     // 1. Year and day
@@ -319,7 +399,7 @@ export function buildLiveParagraphs(facts) {
         let p = `The ${em(ordinal(facts.year))} year since the modern personification of the sun.`;
 
         if (facts.dayOfYear != null) {
-            p += ` The ${em(`${ordinal(facts.dayOfYear)} day`)} since life sprung forth in the northern hemisphere at the spring equinox, beginning this year.`;
+            p += ` The ${em(`${ordinal(facts.dayOfYear)} day`)} since life sprung forth in the northern hemisphere at the spring equinox, beginning ${that} year.`;
         }
 
         out.push(p);
@@ -334,6 +414,10 @@ export function buildLiveParagraphs(facts) {
         let p = `That new year\u2019s day began the first 28-day month (or \u201Cquatrain\u201D), in keeping with human rhythm. ` +
             `Conveniently, each quatrain contains four weeks of seven days, and every single year begins perfectly on a ${em("Solday")}`;
 
+        const lead = present ? "today happens to be"
+            : tense === "past" ? "that day happened to be"
+            : "that day will be";
+
         if (facts.festDay) {
 
             const n = facts.festNumber;
@@ -347,14 +431,16 @@ export function buildLiveParagraphs(facts) {
                 which = `${em(ordinalWord(n))} of the year\u2019s ${em(numberWord(total))} ${em("Festdays")}`;
             }
 
-            p += `. Today, though, lies just past the thirteenth quatrain: it is ${which}, ` +
+            const Today = present ? "Today, though, lies" : "That day, though, " + (tense === "past" ? "lay" : "lies");
+            const itIs = present ? "it is" : `it ${was}`;
+            p += `. ${Today} just past the thirteenth quatrain: ${itIs} ${which}, ` +
                 `a small celebration that carries the year home to the next spring equinox.`;
         }
         else if (facts.dayOfYear === 1) {
-            p += `; and today is that very beginning: ${em(facts.weekday)} the ${em(`${ordinal(facts.dayOfQuatrain)} day`)} of ${em(`quatrain ${numberWord(facts.quatrain)}`)}.`;
+            p += `; and ${THAT_DAY} ${was} that very beginning: ${em(facts.weekday)} the ${em(`${ordinal(facts.dayOfQuatrain)} day`)} of ${em(`quatrain ${numberWord(facts.quatrain)}`)}.`;
         }
         else {
-            p += `; today happens to be ${em(facts.weekday)} the ${em(`${ordinal(facts.dayOfQuatrain)} day`)} of ${em(`quatrain ${numberWord(facts.quatrain)}`)}.`;
+            p += `; ${lead} ${em(facts.weekday)} the ${em(`${ordinal(facts.dayOfQuatrain)} day`)} of ${em(`quatrain ${numberWord(facts.quatrain)}`)}.`;
         }
 
         out.push(p);
@@ -368,18 +454,39 @@ export function buildLiveParagraphs(facts) {
 
     if (m) {
 
-        let p = "The moon keeps her own nocturnal rhythm. ";
+        const keeps = present ? "keeps" : tense === "past" ? "kept" : "keeps";
+        let p = `The moon ${keeps} her own nocturnal rhythm. `;
 
         if (m.kind === "past") {
-            const { lead, verb } = daysAgoPhrase(m.daysAgo);
-            const leadHtml = m.daysAgo <= 1 ? lead : em(lead);
-            p += `${leadHtml} ${verb} the ${em(ordinalWord(m.number))} full moon of the year: the \u201C${em(moonDisplayName(m.name))}\u201D.`;
+
+            if (present) {
+                const { lead, verb } = daysAgoPhrase(m.daysAgo);
+                const leadHtml = m.daysAgo <= 1 ? lead : em(lead);
+                p += `${leadHtml} ${verb} the ${em(ordinalWord(m.number))} full moon of the year: the \u201C${em(moonDisplayName(m.name))}\u201D.`;
+            }
+            else if (m.daysAgo <= 0) {
+                p += `That day ${was} itself the ${em(ordinalWord(m.number))} full moon of the year: the \u201C${em(moonDisplayName(m.name))}\u201D.`;
+            }
+            else {
+                const after = m.daysAgo === 1 ? "the day after" : `${em(`${m.daysAgo} days`)} after`;
+                const fell = tense === "past" ? "fell" : "will fall";
+                p += `That day ${fell} ${after} the ${em(ordinalWord(m.number))} full moon of the year: the \u201C${em(moonDisplayName(m.name))}\u201D.`;
+            }
         }
         else {
-            const when = m.daysUntil <= 0 ? "tonight"
-                : m.daysUntil === 1 ? "tomorrow"
-                : `in ${em(`${m.daysUntil} days`)}`;
-            p += `This year\u2019s first full moon, the \u201C${em(moonDisplayName(m.name))}\u201D, has not yet risen; she arrives ${when}.`;
+            const arrives = tense === "past" ? "arrived" : "arrives";
+            const when = m.daysUntil <= 0 ? "that night"
+                : m.daysUntil === 1 ? "the next night"
+                : `${em(`${m.daysUntil} days`)} later`;
+            if (present) {
+                const whenNow = m.daysUntil <= 0 ? "tonight"
+                    : m.daysUntil === 1 ? "tomorrow"
+                    : `in ${em(`${m.daysUntil} days`)}`;
+                p += `This year\u2019s first full moon, the \u201C${em(moonDisplayName(m.name))}\u201D, has not yet risen; she arrives ${whenNow}.`;
+            }
+            else {
+                p += `That year\u2019s first full moon, the \u201C${em(moonDisplayName(m.name))}\u201D, had not yet risen; she ${tense === "past" ? "arrived" : "arrives"} ${when}.`;
+            }
         }
 
         out.push(p);
@@ -389,20 +496,65 @@ export function buildLiveParagraphs(facts) {
     // 4. Sky
     //------------------------------------------------------
 
-    const sky = facts.sky;
+    if (present) {
 
-    if (sky && sky.key) {
-        out.push(
-            `If you look to the sky now, you are ${em(formatDuration(sky.ms))} away from ${em(sky.label.toLowerCase())}.`
-        );
+        const sky = facts.sky;
+
+        if (sky && sky.key) {
+            out.push(
+                `If you look to the sky now, you are ${em(formatDuration(sky.ms))} away from ${em(sky.label.toLowerCase())}.`
+            );
+        }
+        else {
+            out.push(
+                `If you look to the sky now, no sunrise, sunset, moonrise or moonset is due soon at this latitude \u2014 the heavens are holding their pose.`
+            );
+        }
     }
-    else {
+    else if (facts.moonPhase?.name) {
+
+        const mp = facts.moonPhase;
+        const stood = tense === "past" ? "stood" : "will stand";
+        const lit = mp.percent <= 0 ? "dark"
+            : mp.percent >= 100 ? "wholly lit"
+            : `${mp.percent}% lit`;
+        const label = {
+            "New": "a new moon",
+            "Waxing Crescent": "a waxing crescent",
+            "First Quarter": "at first quarter",
+            "Waxing Gibbous": "a waxing gibbous",
+            "Full": "a full moon",
+            "Waning Gibbous": "a waning gibbous",
+            "Last Quarter": "at last quarter",
+            "Waning Crescent": "a waning crescent"
+        }[mp.name] ?? mp.name.toLowerCase();
         out.push(
-            `If you look to the sky now, no sunrise, sunset, moonrise or moonset is due soon at this latitude \u2014 the heavens are holding their pose.`
+            `Looking to the sky that night, the moon ${stood} ${em(lit)}, ${em(label)}.`
         );
     }
 
     return out;
+}
+
+/** Today's page: Paul's voice plus the live countdown. */
+export function buildLiveParagraphs(facts) {
+    return buildParagraphs(facts, "present");
+}
+
+/**
+ * One call for the Jump to Date sheet: the facts and the paragraphs for
+ * any date. Today gets the live page (with the countdown); every other
+ * date is told in the past or future tense and ends on the moon.
+ */
+export function buildDateReading(date, now = new Date(), place = null) {
+
+    const tense = tenseFor(date, now);
+
+    const facts = tense === "present"
+        ? buildLiveFacts(now, place)
+        : buildDateFacts(date);
+
+    return { tense, facts, paragraphs: buildParagraphs(facts, tense) };
 }
 
 /** The small line under the sky sentence. */

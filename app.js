@@ -21,6 +21,12 @@ from "./ui/wooCard.js";
 import { renderLivePage, openLivePageModal }
 from "./ui/livePage.js";
 
+import { openJumpToDate }
+from "./ui/jumpToDate.js";
+
+import { wireShareButton }
+from "./ui/share.js";
+
 /*==================================================
 CURRENT DATE
 ==================================================*/
@@ -1071,6 +1077,12 @@ function renderAboutPage(){
     document.getElementById("pageIndicator").textContent =
         `Page ${currentAboutPage + 1} of ${aboutPages.length}`;
 
+    document.getElementById("previousPage").disabled =
+        currentAboutPage === 0;
+
+    document.getElementById("nextPage").disabled =
+        currentAboutPage === aboutPages.length - 1;
+
 }
 
 /*==================================================
@@ -1170,6 +1182,28 @@ solarTile.addEventListener("keydown", e => {
     }
 
 });
+
+/*==================================================
+JUMP TO DATE + SHARE
+==================================================*/
+
+const jumpButton = document.getElementById("jumpButton");
+
+jumpButton.addEventListener("click", () => {
+
+    openJumpToDate(getSkyPlace, jumpButton);
+
+});
+
+wireShareButton(
+
+    document.getElementById("shareButton"),
+
+    document.getElementById("shareLabel"),
+
+    document.getElementById("shareStatus")
+
+);
 
 //--------------------------------------------------
 // Refresh when app becomes visible again
