@@ -462,20 +462,141 @@ BOOK PANEL
 
     justify-content:center;
 
+    /* the button is the tile: no card chrome around it */
+    padding:0;
+
+    background:none;
+
+    border:none;
+
+    box-shadow:none;
+
 }
 
+.bookCard:hover{
+
+    transform:none;
+
+    box-shadow:none;
+
+}
+
+/* A leather-bound tome: midnight cover, brass border, gilt lettering,
+   and a ribbon marker. Gold is the app's own accent (#ffd978 / #ffe38d). */
 .bookButton{
+
+    position:relative;
+
+    isolation:isolate;
+
+    overflow:hidden;
 
     width:100%;
 
-    padding:34px;
+    display:flex;
+
+    align-items:center;
+
+    gap:20px;
+
+    padding:26px 30px 26px 26px;
+
+    text-align:left;
+
+    color:#f4e3b2;
+
+    font-family:Georgia,"Times New Roman",serif;
+
+    border-radius:20px;
+
+    border:1px solid rgba(214,170,84,.62);
+
+    background:
+
+        radial-gradient(120% 140% at 0% 0%,
+        rgba(214,170,84,.16),
+        rgba(214,170,84,0) 55%),
+
+        repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,.018) 0 2px,
+        rgba(0,0,0,0) 2px 5px),
+
+        linear-gradient(
+        160deg,
+        #221a3a 0%,
+        #151126 52%,
+        #0c0916 100%);
+
+    box-shadow:
+
+        0 18px 44px rgba(0,0,0,.55),
+
+        0 0 0 1px rgba(0,0,0,.6),
+
+        inset 0 1px 0 rgba(255,236,170,.22),
+
+        inset 0 -14px 28px rgba(0,0,0,.35);
+
+    transition:
+
+        transform .22s ease,
+
+        box-shadow .22s ease,
+
+        border-color .22s ease;
+
+}
+
+/* inner gilt rule, like the tooled border on a cover */
+.bookButton::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:6px;
+
+    border-radius:14px;
+
+    border:1px solid rgba(214,170,84,.28);
+
+    pointer-events:none;
+
+    z-index:-1;
+
+}
+
+/* slow gilt shimmer on hover */
+.bookButton::after{
+
+    content:"";
+
+    position:absolute;
+
+    top:0;
+
+    bottom:0;
+
+    left:-60%;
+
+    width:40%;
 
     background:
 
         linear-gradient(
-        180deg,
-        #3b6fdb,
-        #2a56b4);
+        100deg,
+        rgba(255,236,170,0),
+        rgba(255,236,170,.16),
+        rgba(255,236,170,0));
+
+    transform:skewX(-18deg);
+
+    transition:left .8s ease;
+
+    pointer-events:none;
+
+    z-index:-1;
 
 }
 
@@ -483,10 +604,144 @@ BOOK PANEL
 
     background:
 
+        radial-gradient(120% 140% at 0% 0%,
+        rgba(232,190,100,.24),
+        rgba(232,190,100,0) 58%),
+
+        repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,.018) 0 2px,
+        rgba(0,0,0,0) 2px 5px),
+
+        linear-gradient(
+        160deg,
+        #271e43 0%,
+        #181329 52%,
+        #0e0a1a 100%);
+
+    border-color:rgba(238,200,112,.95);
+
+    transform:translateY(-3px);
+
+    box-shadow:
+
+        0 24px 54px rgba(0,0,0,.6),
+
+        0 0 34px rgba(232,190,100,.22),
+
+        0 0 0 1px rgba(0,0,0,.6),
+
+        inset 0 1px 0 rgba(255,236,170,.32),
+
+        inset 0 -14px 28px rgba(0,0,0,.35);
+
+}
+
+.bookButton:hover::after{
+
+    left:130%;
+
+}
+
+.bookButton:active{
+
+    transform:translateY(0) scale(.992);
+
+    box-shadow:
+
+        0 8px 22px rgba(0,0,0,.55),
+
+        0 0 0 1px rgba(0,0,0,.6),
+
+        inset 0 2px 10px rgba(0,0,0,.5);
+
+}
+
+.bookButton:focus-visible{
+
+    outline:2px solid #ffe38d;
+
+    outline-offset:4px;
+
+}
+
+/* the bookmark ribbon */
+.bookRibbon{
+
+    position:absolute;
+
+    top:-1px;
+
+    right:34px;
+
+    width:20px;
+
+    height:42px;
+
+    background:
+
         linear-gradient(
         180deg,
-        #4b80ea,
-        #3466cb);
+        #b3263c,
+        #7d1428);
+
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);
+
+    box-shadow:0 4px 8px rgba(0,0,0,.5);
+
+    z-index:0;
+
+}
+
+.bookEmblem{
+
+    flex:none;
+
+    display:grid;
+
+    place-items:center;
+
+    width:74px;
+
+    height:74px;
+
+    border-radius:50%;
+
+    color:#f2cf7c;
+
+    background:
+
+        radial-gradient(circle at 35% 28%,
+        rgba(255,226,150,.22),
+        rgba(255,226,150,0) 62%),
+
+        rgba(10,7,20,.55);
+
+    border:1px solid rgba(214,170,84,.55);
+
+    box-shadow:
+
+        inset 0 0 0 4px rgba(10,7,20,.6),
+
+        inset 0 0 0 5px rgba(214,170,84,.22),
+
+        0 0 20px rgba(214,170,84,.16);
+
+    filter:drop-shadow(0 1px 0 rgba(0,0,0,.6));
+
+}
+
+.bookText{
+
+    flex:1;
+
+    min-width:0;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:7px;
 
 }
 
@@ -494,11 +749,34 @@ BOOK PANEL
 
     display:block;
 
-    font-size:1.7rem;
-
-    margin-top:10px;
+    font-size:1.65rem;
 
     font-weight:700;
+
+    letter-spacing:.045em;
+
+    line-height:1.15;
+
+    /* gilt lettering */
+    background:
+
+        linear-gradient(
+        180deg,
+        #fff0c0 0%,
+        #f1cd7a 48%,
+        #c8964a 100%);
+
+    -webkit-background-clip:text;
+
+    background-clip:text;
+
+    -webkit-text-fill-color:transparent;
+
+    color:#f1cd7a;
+
+    text-shadow:none;
+
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));
 
 }
 
@@ -506,13 +784,61 @@ BOOK PANEL
 
     display:block;
 
-    margin-top:10px;
+    font-size:.9rem;
 
-    font-size:.95rem;
+    font-style:italic;
 
-    color:#dce6ff;
+    letter-spacing:.06em;
 
-    line-height:1.6;
+    line-height:1.5;
+
+    color:#d3c39a;
+
+}
+
+.bookSubtitle i{
+
+    font-style:normal;
+
+    color:#b3263c;
+
+    padding:0 .15em;
+
+    text-shadow:0 0 6px rgba(179,38,60,.5);
+
+}
+
+.bookChevron{
+
+    flex:none;
+
+    font-family:Georgia,serif;
+
+    font-size:2.4rem;
+
+    line-height:1;
+
+    color:#d6aa54;
+
+    transition:transform .22s ease;
+
+}
+
+.bookButton:hover .bookChevron{
+
+    transform:translateX(5px);
+
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    .bookButton,
+    .bookButton::after,
+    .bookChevron{
+
+        transition:none;
+
+    }
 
 }
 
@@ -831,7 +1157,45 @@ MOBILE
 
     .bookTitle{
 
-        font-size:1.4rem;
+        font-size:1.35rem;
+
+    }
+
+    .bookButton{
+
+        padding:22px 22px 22px 18px;
+
+        gap:14px;
+
+    }
+
+    .bookEmblem{
+
+        width:62px;
+
+        height:62px;
+
+    }
+
+    .bookEmblem svg{
+
+        width:46px;
+
+        height:46px;
+
+    }
+
+    .bookSubtitle{
+
+        font-size:.82rem;
+
+        letter-spacing:.03em;
+
+    }
+
+    .bookChevron{
+
+        font-size:2rem;
 
     }
 
@@ -2087,5 +2451,508 @@ FOOTER — PRIVACY LINK
 
 .helixHint{
     color:#c9d3e6;
+
+}
+
+
+/*==================================================
+TOP TILE: tappable "today" tile
+==================================================*/
+
+.solarTile{
+
+    position:relative;
+
+    cursor:pointer;
+
+    -webkit-tap-highlight-color:transparent;
+
+    border-color:rgba(255,227,141,.16);
+
+    transition:
+
+        transform .25s,
+
+        box-shadow .25s,
+
+        border-color .25s;
+
+}
+
+.solarTile:hover{
+
+    border-color:rgba(255,227,141,.5);
+
+    box-shadow:
+
+        0 28px 60px rgba(0,0,0,.48),
+
+        0 0 28px rgba(255,217,120,.14);
+
+}
+
+.solarTile:active{
+
+    transform:scale(.99);
+
+}
+
+.solarTile:focus-visible{
+
+    outline:2px solid #ffe38d;
+
+    outline-offset:4px;
+
+}
+
+.tileHint{
+
+    margin-top:20px;
+
+    text-align:center;
+
+    font-size:.82rem;
+
+    letter-spacing:.14em;
+
+    color:#b7a56a;
+
+    transition:color .2s;
+
+}
+
+.tileHintStar{
+
+    color:#ffd978;
+
+    margin-right:.25em;
+
+}
+
+.tileHintArrow{
+
+    display:inline-block;
+
+    margin-left:.2em;
+
+    font-size:1.15em;
+
+    line-height:1;
+
+    transition:transform .2s;
+
+}
+
+.solarTile:hover .tileHint,
+.solarTile:focus-visible .tileHint{
+
+    color:#ffe38d;
+
+}
+
+.solarTile:hover .tileHintArrow,
+.solarTile:focus-visible .tileHintArrow{
+
+    transform:translateX(4px);
+
+}
+
+/*==================================================
+DYNAMIC PAGE ONE (book page 1 + top-tile sheet)
+==================================================*/
+
+.livePage{
+
+    text-align:center;
+
+    color:#dfe7f7;
+
+}
+
+.livePage .liveArt{
+
+    font-size:3.4rem;
+
+    margin:6px 0 10px;
+
+    letter-spacing:.1em;
+
+}
+
+.livePage .liveTitle{
+
+    font-family:Georgia,"Times New Roman",serif;
+
+    font-size:2.7rem;
+
+    letter-spacing:.04em;
+
+    margin-bottom:8px;
+
+    color:#ffd978;
+
+}
+
+.liveTagline{
+
+    font-family:Georgia,"Times New Roman",serif;
+
+    font-style:italic;
+
+    font-size:1rem;
+
+    line-height:1.6;
+
+    color:#b9c6e0;
+
+    max-width:30em;
+
+    margin:0 auto;
+
+}
+
+.liveOrnament{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:14px;
+
+    margin:22px auto 26px;
+
+    max-width:320px;
+
+    color:#d6aa54;
+
+}
+
+.liveOrnament span{
+
+    flex:1;
+
+    height:1px;
+
+    background:
+
+        linear-gradient(
+        90deg,
+        rgba(214,170,84,0),
+        rgba(214,170,84,.7));
+
+}
+
+.liveOrnament span:last-child{
+
+    background:
+
+        linear-gradient(
+        270deg,
+        rgba(214,170,84,0),
+        rgba(214,170,84,.7));
+
+}
+
+.liveOrnament i{
+
+    font-style:normal;
+
+    font-size:1rem;
+
+}
+
+.liveProse{
+
+    font-family:Georgia,"Times New Roman",serif;
+
+    font-size:1.14rem;
+
+    line-height:1.85;
+
+    text-align:left;
+
+    max-width:36em;
+
+    margin:0 auto;
+
+}
+
+.liveProse p{
+
+    margin:0 0 1.15em;
+
+    hyphens:manual;
+
+}
+
+.liveProse em.lv{
+
+    font-style:italic;
+
+    font-weight:700;
+
+    color:#ffd978;
+
+    background:
+
+        linear-gradient(
+        180deg,
+        rgba(255,217,120,0) 62%,
+        rgba(255,217,120,.16) 62%);
+
+    padding:0 .12em;
+
+    border-radius:2px;
+
+    white-space:nowrap;
+
+}
+
+.livePlace{
+
+    margin:6px auto 0;
+
+    font-size:.8rem;
+
+    letter-spacing:.08em;
+
+    color:#93a3bf;
+
+}
+
+.livePlace:empty{
+
+    display:none;
+
+}
+
+.liveFoot{
+
+    margin:18px auto 0;
+
+    font-family:Georgia,serif;
+
+    font-style:italic;
+
+    font-size:.9rem;
+
+    color:#8392ad;
+
+}
+
+/* the stand-alone sheet */
+
+html.liveOpen,
+html.liveOpen body{
+
+    overflow:hidden;
+
+}
+
+.liveModal{
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:9998;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:18px;
+
+}
+
+.liveModal[hidden]{
+
+    display:none;
+
+}
+
+.liveModalBackdrop{
+
+    position:absolute;
+
+    inset:0;
+
+    background:rgba(4,7,16,.82);
+
+    backdrop-filter:blur(8px);
+
+    -webkit-backdrop-filter:blur(8px);
+
+}
+
+.liveModalPanel{
+
+    position:relative;
+
+    width:min(760px,100%);
+
+    max-height:calc(100dvh - 36px);
+
+    overflow-y:auto;
+
+    overscroll-behavior:contain;
+
+    padding:44px 40px 36px;
+
+    border-radius:26px;
+
+    border:1px solid rgba(214,170,84,.4);
+
+    background:
+
+        radial-gradient(120% 60% at 50% 0%,
+        rgba(255,217,120,.08),
+        rgba(255,217,120,0) 70%),
+
+        linear-gradient(
+        180deg,
+        #18243d,
+        #101827);
+
+    box-shadow:
+
+        0 30px 80px rgba(0,0,0,.6),
+
+        inset 0 0 0 1px rgba(255,255,255,.04);
+
+    animation:liveSheetIn .28s ease both;
+
+}
+
+@keyframes liveSheetIn{
+
+    from{ opacity:0; transform:translateY(14px) scale(.985); }
+
+    to{ opacity:1; transform:none; }
+
+}
+
+.liveModalClose{
+
+    position:sticky;
+
+    top:0;
+
+    float:right;
+
+    z-index:2;
+
+    width:44px;
+
+    height:44px;
+
+    margin:-26px -22px 0 0;
+
+    padding:0;
+
+    border-radius:50%;
+
+    font-size:1.8rem;
+
+    line-height:1;
+
+    color:#f4e3b2;
+
+    background:rgba(10,14,28,.78);
+
+    border:1px solid rgba(214,170,84,.5);
+
+    box-shadow:0 4px 14px rgba(0,0,0,.45);
+
+}
+
+.liveModalClose:hover{
+
+    background:rgba(40,32,62,.95);
+
+    border-color:#ffd978;
+
+    color:#ffd978;
+
+}
+
+.liveModalClose:focus-visible{
+
+    outline:2px solid #ffe38d;
+
+    outline-offset:3px;
+
+}
+
+@media (max-width:700px){
+
+    .liveModal{
+
+        padding:10px;
+
+    }
+
+    .liveModalPanel{
+
+        max-height:calc(100dvh - 20px);
+
+        padding:36px 22px 28px;
+
+        border-radius:22px;
+
+    }
+
+    .liveModalClose{
+
+        margin:-22px -10px 0 0;
+
+    }
+
+    .livePage .liveArt{
+
+        font-size:2.6rem;
+
+    }
+
+    .livePage .liveTitle{
+
+        font-size:2.15rem;
+
+    }
+
+    .liveProse{
+
+        font-size:1.05rem;
+
+        line-height:1.8;
+
+    }
+
+    .aboutContent{
+
+        padding:28px 22px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    .liveModalPanel{
+
+        animation:none;
+
+    }
+
+    .solarTile,
+    .tileHintArrow{
+
+        transition:none;
+
+    }
 
 }

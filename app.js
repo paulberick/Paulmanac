@@ -18,6 +18,9 @@ from "./engine/overheadCopy.js";
 import { renderWooCard }
 from "./ui/wooCard.js";
 
+import { renderLivePage, openLivePageModal }
+from "./ui/livePage.js";
+
 /*==================================================
 CURRENT DATE
 ==================================================*/
@@ -224,6 +227,53 @@ async function updateSkyLocationLabel(position, geoOk) {
     if (!cached) setSkyLocationLabel(formatCoordLabel(lat, lon));
 }
 
+
+/*==================================================
+OBSERVER FOR THE DYNAMIC PAGE ONE
+
+The same coordinates the sky render uses. Before the first
+geolocation answer arrives we reuse the last saved position;
+if there has never been one, the default (Columbus) is used and
+the page says so.
+==================================================*/
+
+function getSkyPlace() {
+
+    const defaultPlace = {
+        latitude: DEFAULT_COORDS.latitude,
+        longitude: DEFAULT_COORDS.longitude,
+        label: DEFAULT_CITY,
+        isDefault: true
+    };
+
+    let lat = null;
+    let lon = null;
+
+    if (cachedPosition) {
+        if (!cachedGeoOk) return defaultPlace;
+        lat = cachedPosition.coords.latitude;
+        lon = cachedPosition.coords.longitude;
+    }
+    else {
+        try {
+            const saved = JSON.parse(localStorage.getItem(LOCATION_CACHE_KEY) || "null");
+            if (Number.isFinite(saved?.latitude) && Number.isFinite(saved?.longitude)) {
+                lat = saved.latitude;
+                lon = saved.longitude;
+            }
+        } catch { /* ignore */ }
+    }
+
+    if (lat == null || lon == null) return defaultPlace;
+
+    let label = readCachedCity(lat, lon);
+    if (!label) {
+        const chip = document.getElementById("skyLocation")?.textContent?.trim();
+        if (chip && chip !== "Locating…" && !/\(default\)$/.test(chip)) label = chip;
+    }
+
+    return { latitude: lat, longitude: lon, label: label || null, isDefault: false };
+}
 
 /*==================================================
 DISPLAY
@@ -614,6 +664,10 @@ title:"Paulmanac",
 
 art:"🌍 ☀️ 🌕",
 
+// Page One is alive: rendered by the shared ui/livePage.js
+// (the same page the top tile opens), not from this static text.
+live:true,
+
 body:`
 
 <div class="coverQuote">
@@ -957,9 +1011,38 @@ for many Moons.
 BOOK RENDERER
 ==================================================*/
 
+let bookLive = null;
+
+function stopBookLive(){
+
+    if(bookLive){
+
+        bookLive.destroy();
+
+        bookLive = null;
+
+    }
+
+}
+
 function renderAboutPage(){
 
     const page = aboutPages[currentAboutPage];
+
+    stopBookLive();
+
+    if(page.live){
+
+        bookLive = renderLivePage(
+
+            document.getElementById("aboutPages"),
+
+            getSkyPlace
+
+        );
+
+    }
+    else{
 
     document.getElementById("aboutPages").innerHTML = `
 
@@ -983,6 +1066,8 @@ function renderAboutPage(){
 
     `;
 
+    }
+
     document.getElementById("pageIndicator").textContent =
         `Page ${currentAboutPage + 1} of ${aboutPages.length}`;
 
@@ -1005,11 +1090,15 @@ document.getElementById("aboutButton").onclick = () => {
 
 };
 
-document.getElementById("closeAbout").onclick = () => {
+function closeBook(){
+
+    stopBookLive();
 
     aboutModal.classList.add("hidden");
 
-};
+}
+
+document.getElementById("closeAbout").onclick = closeBook;
 
 document.getElementById("nextPage").onclick = () => {
 
@@ -1021,7 +1110,7 @@ document.getElementById("nextPage").onclick = () => {
 
     } else {
 
-        aboutModal.classList.add("hidden");
+        closeBook();
 
     }
 
@@ -1055,6 +1144,32 @@ function fadeBook(){
     },200);
 
 }
+
+/*==================================================
+TOP TILE -> TODAY'S PAGE (stand-alone, closable)
+==================================================*/
+
+const solarTile = document.getElementById("solarTile");
+
+function openTodayPage(){
+
+    openLivePageModal(getSkyPlace, solarTile);
+
+}
+
+solarTile.addEventListener("click", openTodayPage);
+
+solarTile.addEventListener("keydown", e => {
+
+    if(e.key === "Enter" || e.key === " "){
+
+        e.preventDefault();
+
+        openTodayPage();
+
+    }
+
+});
 
 /*==================================================
 DAY NAVIGATION

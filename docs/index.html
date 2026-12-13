@@ -52,8 +52,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet">
 
-  <script type="module" crossorigin src="/Paulmanac/assets/index-DLezOyhS.js"></script>
-  <link rel="stylesheet" crossorigin href="/Paulmanac/assets/index-BI4TsFy8.css">
+  <script type="module" crossorigin src="/Paulmanac/assets/index-wkNi3zVG.js"></script>
+  <link rel="stylesheet" crossorigin href="/Paulmanac/assets/index-BGWJSb2F.css">
 </head>
 
 <body>
@@ -90,7 +90,12 @@ Loading...
 <!-- SOLAR PANEL -->
 <!-- ======================================= -->
 
-<section class="card solarCard">
+<section class="card solarCard solarTile"
+         id="solarTile"
+         role="button"
+         tabindex="0"
+         aria-haspopup="dialog"
+         aria-label="Open today's page: the year, the day, the quatrain, the moon and the sky ahead">
 
 <div class="coordinateLabel">
 
@@ -146,6 +151,13 @@ Dreamday,
 The Nineteenth Day<br>
 
 of Quatrain Four
+
+</div>
+
+<div class="tileHint"
+     aria-hidden="true">
+
+<span class="tileHintStar">✦</span> Today&rsquo;s story <span class="tileHintArrow">&rsaquo;</span>
 
 </div>
 
@@ -372,9 +384,47 @@ Next ▶
 <section class="card bookCard">
 
 <button id="aboutButton"
-        class="bookButton">
+        class="bookButton"
+        type="button"
+        aria-label="Open the Book: Persephone, Astronomy, Philosophy">
 
-📖
+<span class="bookRibbon"
+      aria-hidden="true"></span>
+
+<span class="bookEmblem"
+      aria-hidden="true">
+
+<svg viewBox="0 0 64 64"
+     width="56"
+     height="56"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="2"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+<!-- open book -->
+<path d="M32 22v31"/>
+<path d="M32 22c-4-3.2-11-4.4-20-3.6v29.8c9-.8 16 .4 20 3.8"/>
+<path d="M32 22c4-3.2 11-4.4 20-3.6v29.8c-9-.8-16 .4-20 3.8"/>
+<path d="M17 26.5c4-.3 7.3.2 10.2 1.5M17 33c4-.3 7.3.2 10.2 1.5M47 26.5c-4-.3-7.3.2-10.2 1.5M47 33c-4-.3-7.3.2-10.2 1.5"
+      stroke-width="1.4"
+      opacity=".65"/>
+
+<!-- sun rising from the pages -->
+<circle cx="32"
+        cy="9.5"
+        r="3.6"
+        fill="currentColor"
+        stroke="none"/>
+<path d="M32 2.2v1.6M24.6 5.2l1.1 1.1M39.4 5.2l-1.1 1.1M22.4 12.4H24M40 12.4h1.6"
+      stroke-width="1.6"/>
+
+</svg>
+
+</span>
+
+<span class="bookText">
 
 <span class="bookTitle">
 
@@ -384,9 +434,14 @@ Open the Book
 
 <span class="bookSubtitle">
 
-Persephone • Astronomy • Philosophy
+Persephone <i>&bull;</i> Astronomy <i>&bull;</i> Philosophy
 
 </span>
+
+</span>
+
+<span class="bookChevron"
+      aria-hidden="true">&rsaquo;</span>
 
 </button>
 
