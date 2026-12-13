@@ -376,32 +376,6 @@ NAVIGATION
 
 }
 
-.navigationCard{
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-}
-
-.navigationButtons{
-
-    display:flex;
-
-    gap:18px;
-
-    width:100%;
-
-}
-
-.navigationButtons button{
-
-    flex:1;
-
-}
-
 /*==================================================
 BUTTONS
 ==================================================*/
@@ -1146,12 +1120,6 @@ MOBILE
     .moonPhrase{
 
         font-size:1.35rem;
-
-    }
-
-    .navigationButtons{
-
-        flex-direction:column;
 
     }
 

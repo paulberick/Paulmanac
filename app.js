@@ -1171,42 +1171,6 @@ solarTile.addEventListener("keydown", e => {
 
 });
 
-/*==================================================
-DAY NAVIGATION
-==================================================*/
-
-document.getElementById("todayButton").onclick = () => {
-
-    currentDate = new Date();
-
-    updateDisplay();
-
-};
-
-document.getElementById("previousDay").onclick = () => {
-
-    currentDate.setDate(
-
-        currentDate.getDate()-1
-
-    );
-
-    updateDisplay();
-
-};
-
-document.getElementById("nextDay").onclick = () => {
-
-    currentDate.setDate(
-
-        currentDate.getDate()+1
-
-    );
-
-    updateDisplay();
-
-};
-
 //--------------------------------------------------
 // Refresh when app becomes visible again
 //--------------------------------------------------
