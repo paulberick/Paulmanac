@@ -12,6 +12,9 @@
 // tapped. All astronomy is offline (astronomy-engine).
 //==========================================================
 
+import { sheetOpened, sheetClosed } from "./sheetHistory.js";
+import { buildDateFacts, compactDate, helixReadoutLines } from "../engine/livePage.js";
+
 import {
     WINDOW_DAYS,
     turningPoints,
@@ -112,6 +115,19 @@ function clearSavedHemisphere() {
     writeStore(HEMISPHERE_KEY, null);
 }
 
+// Paulmanac facts per calendar day (scrubbing revisits the same ~370 days)
+const factsCache = new Map();
+
+function factsFor(date) {
+    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    let f = factsCache.get(key);
+    if (!f) {
+        f = buildDateFacts(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12));
+        factsCache.set(key, f);
+    }
+    return f;
+}
+
 function plural(n, word) {
     return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
@@ -141,8 +157,12 @@ function buildOverlay() {
             </div>
             <div class="helixReadout" aria-live="polite">
                 <div class="helixReadoutMain">
-                    <div class="helixDate"></div>
-                    <div class="helixWhen"></div>
+                    <div class="helixDateRow">
+                        <div class="helixDate"></div>
+                        <div class="helixWhen"></div>
+                    </div>
+                    <div class="helixPal"></div>
+                    <div class="helixDayMoon"></div>
                 </div>
                 <div class="helixReadoutSide">
                     <div class="helixSeason"></div>
@@ -166,6 +186,8 @@ function buildOverlay() {
         today: q(".helixToday"),
         date: q(".helixDate"),
         when: q(".helixWhen"),
+        pal: q(".helixPal"),
+        dayMoon: q(".helixDayMoon"),
         season: q(".helixSeason"),
         next: q(".helixNext"),
         moon: q(".helixMoon")
@@ -253,6 +275,7 @@ export function openHelix() {
 
     lastFocus = document.activeElement;
     els.root.hidden = false;
+    sheetOpened("helix", closeHelix);
     render();            // fill the readout first...
     lockStageSize(true); // ...so the locked size accounts for it
     document.documentElement.classList.add("helixOpen");
@@ -269,6 +292,7 @@ export function openHelix() {
 export function closeHelix() {
     if (!els || els.root.hidden) return;
     els.root.hidden = true;
+    sheetClosed("helix");
     document.documentElement.classList.remove("helixOpen");
     const app = document.getElementById("app");
     if (app) app.inert = false;
@@ -661,9 +685,10 @@ function updateScrub() {
     const nextDay = Math.floor(next.pos + 0.5);
     const daysToNext = nextDay - d;
 
-    els.date.textContent = date.toLocaleDateString(undefined, {
-        weekday: "long", month: "long", day: "numeric", year: "numeric"
-    });
+    els.date.textContent = compactDate(date);
+    const lines = helixReadoutLines(factsFor(date));
+    els.pal.textContent = lines.pal;
+    els.dayMoon.textContent = lines.dayMoon;
     els.when.textContent =
         d === 0 ? "Today"
         : d > 0 ? `In ${plural(d, "day")}`
@@ -681,7 +706,8 @@ function updateScrub() {
     els.moon.textContent = `${moon.emoji} ${moon.name} · ${Math.round(moon.lit * 100)}% lit`;
 
     els.svg.setAttribute("aria-valuenow", String(d));
-    els.svg.setAttribute("aria-valuetext", `${els.date.textContent}, ${els.when.textContent}`);
+    els.svg.setAttribute("aria-valuetext",
+        [els.date.textContent, els.when.textContent, lines.pal, lines.dayMoon].filter(Boolean).join(", "));
     els.today.classList.toggle("isInactive", d === 0);
     els.today.setAttribute("aria-disabled", String(d === 0));
 }

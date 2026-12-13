@@ -15,6 +15,7 @@ import {
 } from "../engine/livePage.js";
 
 import { MIN_YEAR, MAX_YEAR } from "../engine/ephemeris.js";
+import { sheetOpened, sheetClosed } from "./sheetHistory.js";
 import { moonEmoji } from "./components/SkyVault.js";
 
 const MIN_ATTR = `${MIN_YEAR}-01-01`;
@@ -220,6 +221,7 @@ export function openJumpToDate(getPlace, openerEl = document.activeElement) {
     render();
 
     modal.hidden = false;
+    sheetOpened("jump", closeJumpToDate);
     modal.querySelector(".liveModalPanel").scrollTop = 0;
     document.documentElement.classList.add("liveOpen");
     const app = document.getElementById("app");
@@ -238,6 +240,7 @@ export function openJumpToDate(getPlace, openerEl = document.activeElement) {
 export function closeJumpToDate() {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
+    sheetClosed("jump");
     clearInterval(timer);
     timer = null;
     document.documentElement.classList.remove("liveOpen");
